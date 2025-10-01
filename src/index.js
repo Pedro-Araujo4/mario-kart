@@ -43,6 +43,92 @@ async function logRollResult(characterName, block, diceResult, atribute) {
 
 };
 
+async function getTurbo() {
+    const randomNumber = Math.floor(Math.random() * 10) + 1
+    if(randomNumber > 7 && randomNumber > 0) {
+        return true;
+    } else if (randomNumber <= 5 && randomNumber > 0) {
+        return false;
+    }
+}
+
+async function shellOrBomb() {
+    const randomNumber = await getTurbo();
+    return randomNumber === true ? "Shell" : "Bomb";
+}
+
+async function weaponsConfronto(character1, character2) {
+    const weaponFirstPlayer = await shellOrBomb();
+    const weaponSecondPlayer = await shellOrBomb();
+    
+    if (weaponFirstPlayer === "Shell") {
+        if (character2.Points !== 0) {
+            character2.Points--;
+            console.log(`Um casco de tartaruga acertou o carro de ${character2.Name}, ${character2.Name} perdeu 1 ponto`);
+        } else {
+            console.log(`Um casco de tartaruga acertou o carro de ${character2.Name}, mas não teve muito efeito`)
+        }
+    } else if (weaponFirstPlayer === "Bomb") {
+        if (character2.Points !== 0) {
+            character2.Points--;
+            console.log(`Uma Bomba acertou o carro de ${character2.Name}, ${character2.Name} perdeu 2 pontos`)
+        } else {
+            console.log(`Uma Bomba acertou o carro de ${character2.Name}, mas não teve muito efeito`)
+        }
+    }
+    if (weaponSecondPlayer === "Shell") {
+        if (character1.Points !== 0) {
+            character1.Points--;
+            console.log(`Um casco de tartaruga acertou o carro de ${character1.Name}, ${character1.Name} perdeu 1 ponto`)
+        } else {
+            console.log(`Um casco de tartaruga acertou o carro de ${character1.Name}, mas não teve muito efeito`)
+        }
+    } else if (weaponSecondPlayer === "Bomb") {
+         if (character1.Points !== 0) {
+            character1.Points--;
+            console.log(`Uma Bomba acertou o carro de ${character1.Name}, ${character1.Name} perdeu 2 pontos`)
+        } else {
+           console.log(`Uma Bomba acertou o carro de ${character1.Name}, mas não teve muito efeito`) 
+        }
+    }
+};
+
+async function verifyConfronto(powerResult1, powerResult2, character1, character2) {
+    const turboFirstPlayer = await getTurbo();
+    const turboSecondPlayer = await getTurbo();
+
+    await weaponsConfronto(character1, character2);
+
+    if (powerResult1 > powerResult2) {
+        if (turboFirstPlayer) {
+            console.log(`${character1.Name} venceu o confronto e ganhou um turbo! (+1 ponto), ${character2.Name} perdeu 1 ponto 🐢`)
+            character1.Points++;
+            character2.Points !== 0 ? character2.Points-- : character2.Points = 0;
+        } else {
+            console.log(`${character1.Name} venceu o confronto! ${character2.Name} perdeu 1 ponto 🐢`)
+            character2.Points !== 0 ? character2.Points-- : character2.Points = 0;
+        }
+
+    }
+
+    else if (powerResult2 > powerResult1) {
+        if (turboSecondPlayer) {
+            console.log(`${character2.Name} venceu o confronto e ganhou um turbo! (+1 ponto), ${character1.Name} perdeu 1 ponto 🐢`)
+            character2.Points++;
+            character1.Points !== 0 ? character1.Points-- : character1.Points = 0;
+        } else {
+            console.log(`${character2.Name} venceu o confronto! ${character1.Name} perdeu 1 ponto 🐢`)
+            character1.Points !== 0 ? character1.Points-- : character1.Points = 0;
+        }
+    }
+
+    else {
+        console.log("Confronto empatado! Nenhum ponto foi perdido");
+        return;
+    }
+    
+};
+
 async function playRaceEngine(character1, character2) {
     for (let round = 1; round <= 5; round++) {
         console.log(`🏁 Rodada ${round}`)
@@ -64,7 +150,7 @@ async function playRaceEngine(character1, character2) {
 
             await logRollResult(character1.Name, "Reta", diceResult1, character1.Speed);
             await logRollResult(character2.Name, "Reta", diceResult2, character2.Speed);
-        }
+        };
 
         if (block === "Curva") {
             totalTestSkill1 = diceResult1 + character1.Maneuverability;
@@ -72,7 +158,7 @@ async function playRaceEngine(character1, character2) {
 
             await logRollResult(character1.Name, "Curva", diceResult1, character1.Maneuverability);
             await logRollResult(character2.Name, "Curva", diceResult2, character2.Maneuverability);
-        }
+        };
 
         if (block === "Confronto") {
             let powerResult1 = diceResult1 + character1.Power;
@@ -83,17 +169,8 @@ async function playRaceEngine(character1, character2) {
             await logRollResult(character1.Name, "Confronto", diceResult1, character1.Power);
             await logRollResult(character2.Name, "Confronto", diceResult2, character2.Power);
             
-            if (powerResult1 > powerResult2 && character2.Points > 0) {
-                console.log(`${character1.Name} venceu o confronto! ${character2.Name} perdeu 1 ponto 🐢`)
-                character2.Points--;
-            } 
-            if (powerResult2 > powerResult1 && character1.Points > 0) {
-                console.log(`${character2.Name} venceu o confronto! ${character1.Name} perdeu 1 ponto 🐢`)
-                character1.Points--;
-            }
-
-            console.log(powerResult1 === powerResult2 ? "Confronto empatado! Nenhum ponto foi perdido" : "");
-        }
+            await verifyConfronto(powerResult1, powerResult2, character1, character2);
+        };
 
         if (totalTestSkill1 > totalTestSkill2) {
             console.log(`${character1.Name} marcou um ponto`);
